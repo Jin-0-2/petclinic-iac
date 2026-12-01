@@ -3,12 +3,109 @@ locals {
   project   = "petclinic"
   namespace = "${local.project}"
 
+  # vpc
   vpc = {
     name       = "main"
     cidr_block = var.vpc_cidr
 
     vpc_id = data.aws_vpc.default.id
   }
+
+  # subnet
+  subnet = {
+    public_a = {
+      name = "public_a"
+
+      cidr_block = "10.0.1.0/24"
+      availability_zone = "ap-northeast-2a"
+      map_public_ip_on_launch = true
+    }
+
+    public_c = {
+      name = "public_c"
+      
+      cidr_block = "10.0.2.0/24"
+      availability_zone = "ap-northeast-2c"
+      map_public_ip_on_launch = true
+    }
+
+    web_a = {
+      name = "web_a"
+      
+      cidr_block = "10.0.11.0/24"
+      availability_zone = "ap-northeast-2a"
+    }
+
+    web_c  = {
+      name = "web_c"
+      
+      cidr_block = "10.0.12.0/24"
+      availability_zone = "ap-northeast-2c"
+    }
+
+    was_a = {
+      name = "was_a"
+      
+      cidr_block = "10.0.21.0/24"
+      availability_zone = "ap-northeast-2a"
+    }
+
+    was_c = {
+      name = "was_c"
+      
+      cidr_block = "10.0.22.0/24"
+      availability_zone = "ap-northeast-2c"
+    }
+
+    db_a = {
+      name = "db_a"
+      
+      cidr_block = "10.0.31.0/24"
+      availability_zone = "ap-northeast-2a"
+    }
+
+    db_c = {
+      name = "db_c"
+      
+      cidr_block = "10.0.32.0/24"
+      availability_zone = "ap-northeast-2c"
+    }
+  }
+
+  # igw
+  igw = {
+    name = "main"
+  }
+
+  # nat
+  nat = {
+    name              = "main"
+    availability_mode = "regional"
+  }
+
+  # routing tables
+  routing_tables = {
+    public = {
+      name = "public"
+      cidr_block = "0.0.0.0/0"
+    }
+
+    priavate_a = {
+      name = "priavate_a"
+      cidr_block = "0.0.0.0/0"
+    }
+
+    priavate_c = {
+      name = "priavate_c"
+      cidr_block = "0.0.0.0/0"
+    }
+
+    db = {
+      name = "db"
+      cidr_block = ""
+    }
+  }
+
   
   # IAM에 사용할 값
   iamrole = {
