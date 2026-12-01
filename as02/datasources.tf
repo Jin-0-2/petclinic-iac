@@ -36,6 +36,7 @@ data "aws_iam_policy" "ssm_instance_core" {
   name = "AmazonSSMManagedInstanceCore"
 }
 
+
 # Ubuntu 24.04 (중간 프로젝트와 동일 OS)
 data "aws_ami" "ubuntu" {
   most_recent = true
@@ -46,7 +47,7 @@ data "aws_ami" "ubuntu" {
     values = ["ubuntu/images/hvm-ssd-gp3/ubuntu-noble-24.04-amd64-server-*"]
   }
 }
-
+/*
 # SSM 관리형 정책 ARN을 이름으로 조회 (콘솔에서 복사 안 해도 됨)
 data "aws_iam_policy" "ssm_core" {
   name = "AmazonSSMManagedInstanceCore"
@@ -64,3 +65,4 @@ data "aws_iam_policy_document" "ec2_assume" {
     }
   }
 }
+*/

@@ -1,3 +1,18 @@
+output "instance" {
+  value = {
+    (local.instance.name) = {
+      id        = aws_instance.app.id
+      public_ip = aws_instance.app.public_ip
+    }
+  }
+}
+
+output "app_endpoint" {
+  value = "http://${aws_instance.app.public_ip}:${local.instance.allow_access.port}"
+}
+
+
+/*
 output "instance_web_a" {
   value = {
     (local.instance.web_a.name) = {
@@ -25,7 +40,4 @@ output "instance_test_web" {
   }
 }
 
-
-output "app_endpoint" {
-  value = "http://${aws_instance.test_web.public_ip}:${local.instance.test_web.allow_access.port}"
-}
+*/

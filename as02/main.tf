@@ -1,3 +1,81 @@
+# 신뢰 정책
+resource "aws_iam_role" "instance" {
+  name = "${local.namespace}-iamrole-${local.iamrole.name}"
+
+  assume_role_policy = local.iamrole.assume_role_policy
+
+  tags = {
+    Name = "${local.namespace}-iamrole-${local.iamrole.name}"
+  }
+}
+
+# IAM Role
+resource "aws_iam_role_policy_attachment" "instance" {
+  role = aws_iam_role.instance.name
+  # 권한 정책
+  policy_arn = local.iamrole.policy_arn
+}
+
+# IAM profile
+resource "aws_iam_instance_profile" "instance" {
+  name = "${local.namespace}-iamrole-${local.iamrole.name}"
+  role = aws_iam_role.instance.name
+
+  tags = {
+    Name = "${local.namespace}-iamrole-${local.iamrole.name}"
+  }
+}
+
+# 보안 그룹
+resource "aws_security_group" "instance" {
+  name = "${local.namespace}-sg-${local.iamrole.name}"
+
+  vpc_id = local.vpc_id
+
+  ingress {
+    from_port   = local.instance.allow_access.port
+    to_port     = local.instance.allow_access.port
+    protocol    = "tcp"
+    cidr_blocks = local.instance.allow_access.cidr_blocks
+  }
+
+  # 아웃 바운드는 고정이라 local로 안뺌
+  egress {
+    from_port   = 0
+    to_port     = 0
+    protocol    = "-1"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  tags = {
+    Name = "${local.namespace}-sg-${local.iamrole.name}"
+  }
+}
+
+# 인스턴스 만들기
+resource "aws_instance" "app" {
+  ami           = local.instance.ami
+  instance_type = var.instance_type
+
+  # Public IP 제공
+  associate_public_ip_address = local.instance.associate_public_ip_address
+
+  # Subnet ID 지정
+  subnet_id = local.instance.subnet_id
+
+  vpc_security_group_ids = [aws_security_group.instance.id]
+  iam_instance_profile   = aws_iam_instance_profile.instance.name
+
+  # 명시적으로 의존 관계 선언
+  depends_on = [aws_iam_role_policy_attachment.instance]
+
+  # 태그
+  tags = {
+    Name = "${local.namespace}-instance-${local.instance.name}"
+  }
+}
+
+/*
 # ==================== VPC ====================
 resource "aws_vpc" "this" {
   cidr_block           = "10.0.0.0/16"
@@ -480,55 +558,56 @@ resource "aws_instance" "test_web" {
   }
 }
 
-# ==================== 외부 ALB ====================
-resource "aws_lb" "ext" {
-  name               = "${local.namespace}-alb-${local.alb.external.name}"
-  internal           = false              # 인터넷 경계
-  load_balancer_type = local.alb.external.load_balancer_type
-  security_groups    = [aws_security_group.alb_ext.id]
-  subnets            = [aws_subnet.public_a.id, aws_subnet.public_c.id]
+# # ==================== 외부 ALB ====================
+# resource "aws_lb" "ext" {
+#   name               = "${local.namespace}-alb-${local.alb.external.name}"
+#   internal           = false              # 인터넷 경계
+#   load_balancer_type = local.alb.external.load_balancer_type
+#   security_groups    = [aws_security_group.alb_ext.id]
+#   subnets            = [aws_subnet.public_a.id, aws_subnet.public_c.id]
 
-  tags = {
-    Name = "${local.namespace}-alb-${local.alb.external.name}"
-  }
-}
+#   tags = {
+#     Name = "${local.namespace}-alb-${local.alb.external.name}"
+#   }
+# }
 
-# target group - web
-resource "aws_lb_target_group" "web" {
-  name     = "${local.namespace}-tg-${local.target_group.web.name}"
-  port     = local.instance.web_a.allow_access.port
-  protocol = local.target_group.web.protocol
-  vpc_id   = aws_vpc.this.id
+# # target group - web
+# resource "aws_lb_target_group" "web" {
+#   name     = "${local.namespace}-tg-${local.target_group.web.name}"
+#   port     = local.instance.web_a.allow_access.port
+#   protocol = local.target_group.web.protocol
+#   vpc_id   = aws_vpc.this.id
 
-  health_check {
-    path                = local.target_group.web.health_check.path
-    matcher             = local.target_group.web.health_check.matcher
-    interval            = local.target_group.web.health_check.interval
-    timeout             = local.target_group.web.health_check.timeout
-    healthy_threshold   = local.target_group.web.health_check.healthy_threshold
-    unhealthy_threshold = local.target_group.web.health_check.unhealthy_threshold
-  }
+#   health_check {
+#     path                = local.target_group.web.health_check.path
+#     matcher             = local.target_group.web.health_check.matcher
+#     interval            = local.target_group.web.health_check.interval
+#     timeout             = local.target_group.web.health_check.timeout
+#     healthy_threshold   = local.target_group.web.health_check.healthy_threshold
+#     unhealthy_threshold = local.target_group.web.health_check.unhealthy_threshold
+#   }
 
-  tags = {
-    Name = "${local.namespace}-tg-${local.target_group.web.name}"
-  }
-}
+#   tags = {
+#     Name = "${local.namespace}-tg-${local.target_group.web.name}"
+#   }
+# }
 
-# 대상 등록 (콘솔의 "대상 등록" → 별도 리소스)
-resource "aws_lb_target_group_attachment" "web_a" {
-  target_group_arn = aws_lb_target_group.web.arn
-  target_id        = aws_instance.web_a.id
-  port             = local.target_group.web.port
-}
+# # 대상 등록 (콘솔의 "대상 등록" → 별도 리소스)
+# resource "aws_lb_target_group_attachment" "web_a" {
+#   target_group_arn = aws_lb_target_group.web.arn
+#   target_id        = aws_instance.web_a.id
+#   port             = local.target_group.web.port
+# }
 
-# 리스너 (콘솔에서는 ALB 화면에서 같이 만들었지만 → 별도 리소스)
-resource "aws_lb_listener" "http" {
-  load_balancer_arn = aws_lb.ext.arn
-  port              = local.alb.external.listener.port
-  protocol          = local.alb.external.listener.protocol
+# # 리스너 (콘솔에서는 ALB 화면에서 같이 만들었지만 → 별도 리소스)
+# resource "aws_lb_listener" "http" {
+#   load_balancer_arn = aws_lb.ext.arn
+#   port              = local.alb.external.listener.port
+#   protocol          = local.alb.external.listener.protocol
 
-  default_action {
-    type             = local.alb.external.listener.default_action.type
-    target_group_arn = aws_lb_target_group.web.arn
-  }
-}
+#   default_action {
+#     type             = local.alb.external.listener.default_action.type
+#     target_group_arn = aws_lb_target_group.web.arn
+#   }
+# }
+*/

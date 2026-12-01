@@ -1,14 +1,3 @@
-variable "vpc_cidr" {
-  type        = string
-  default     = "10.0.0.0/16"
-  description = "VPC CIDR (10.x.x.x 대역)"
-
-  validation {
-    condition     = can(cidrnetmask(var.vpc_cidr)) && startswith(var.vpc_cidr, "10.")
-    error_message = "vpc_cidr는 10.으로 시작하는 올바른 CIDR이어야 합니다. (예: 10.0.0.0/16)"
-  }
-}
-
 variable "instance_type" {
   type    = string
   default = "t3.small"
@@ -19,6 +8,28 @@ variable "instance_type" {
   }
 }
 
+variable "service_port" {
+  type    = number
+  default = 80
+
+  validation {
+    condition     = 0 < var.service_port && var.service_port < 65535
+    error_message = "port는 0에서 65535 사이의 정수여야 합니다."
+  }
+}
+
+variable "cidr_blocks" {
+  type    = list(string)
+  default = ["0.0.0.0/0"]
+
+  validation {
+    condition     = length(var.cidr_blocks) > 0
+    error_message = "cidr blocks은 최소 1개 이상 cidr를 포함해야 합니다."
+  }
+}
+
+
+/*
 variable "web_service_port" {
   type    = number
   default = 80
@@ -49,96 +60,98 @@ variable "cidr_blocks" {
   }
 }
 
-variable "loadbalancer_type" {
-  type    = string
-  default = "application"
+# variable "loadbalancer_type" {
+#   type    = string
+#   default = "application"
 
-  validation {
-    condition     = contains(["application", "network"], var.loadbalancer_type)
-    error_message = "loadbalancer type은 application, network 중에 하나여야 합니다."
-  }
-}
+#   validation {
+#     condition     = contains(["application", "network"], var.loadbalancer_type)
+#     error_message = "loadbalancer type은 application, network 중에 하나여야 합니다."
+#   }
+# }
 
-variable "ext_alb_service_port" {
-  type    = number
-  default = 80
+# variable "ext_alb_service_port" {
+#   type    = number
+#   default = 80
 
-  validation {
-    condition     = 0 < var.ext_alb_service_port && var.ext_alb_service_port < 65535
-    error_message = "alb service port는 0에서 65535 사이의 정수여야 합니다."
-  }
-}
+#   validation {
+#     condition     = 0 < var.ext_alb_service_port && var.ext_alb_service_port < 65535
+#     error_message = "alb service port는 0에서 65535 사이의 정수여야 합니다."
+#   }
+# }
 
-variable "ext_alb_health_check_path" {
-  type    = string
-  default = "/" 
+# variable "ext_alb_health_check_path" {
+#   type    = string
+#   default = "/" 
 
-  validation {
-    condition     = var.alb_internal == true || var.alb_internal == false
-    error_message = "alb internal은 true 또는 false여야 합니다."
-  }
-}
+#   validation {
+#     condition     = var.alb_internal == true || var.alb_internal == false
+#     error_message = "alb internal은 true 또는 false여야 합니다."
+#   }
+# }
 
-variable "ext_alb_health_check_matcher" {
-  type    = string
-  default = "200"
+# variable "ext_alb_health_check_matcher" {
+#   type    = string
+#   default = "200"
 
-  validation {
-    condition     = ""
-    error_message = ""
-  }
-}
+#   validation {
+#     condition     = ""
+#     error_message = ""
+#   }
+# }
 
-variable "ext_alb_service_protocol" {
-  type    = string
-  default = "http"
+# variable "ext_alb_service_protocol" {
+#   type    = string
+#   default = "http"
 
-  validation {
-    condition     = ""
-    error_message = ""
-  }
-}
+#   validation {
+#     condition     = ""
+#     error_message = ""
+#   }
+# }
 
-variable "ext_alb_action_type" {
-  type    = string
-  default = "forward"
+# variable "ext_alb_action_type" {
+#   type    = string
+#   default = "forward"
 
-  validation {
-    condition     = contains(["forward", "redirect", "fixed-response"], var.ext_alb_action_type)
-    error_message = "alb action type은 forward, redirect, fixed-response 중에 하나여야 합니다."
-  }
-}
+#   validation {
+#     condition     = contains(["forward", "redirect", "fixed-response"], var.ext_alb_action_type)
+#     error_message = "alb action type은 forward, redirect, fixed-response 중에 하나여야 합니다."
+#   }
+# }
 
-# 타겟 그룹 - web
-variable "tg_web_protocol" {
-  type = string
-  default = "HTTP"
-}
+# # 타겟 그룹 - web
+# variable "tg_web_protocol" {
+#   type = string
+#   default = "HTTP"
+# }
 
 
-##
-variable "int_alb_health_check_path" {
-  type    = string
-  default = "/" 
+# ##
+# variable "int_alb_health_check_path" {
+#   type    = string
+#   default = "/" 
 
-  validation {
-    condition     = ""
-    error_message = ""
-  }
-}
+#   validation {
+#     condition     = ""
+#     error_message = ""
+#   }
+# }
 
-variable "int_alb_health_check_matcher" {
-  type    = string
-  default = "200"
+# variable "int_alb_health_check_matcher" {
+#   type    = string
+#   default = "200"
 
-  validation {
-    condition     = ""
-    error_message = ""
-  }
-}
+#   validation {
+#     condition     = ""
+#     error_message = ""
+#   }
+# }
 
-# 타겟 그룹 - was
-variable "tg_was_protocol" {
-  type = string
-  default = "HTTP"
-}
+# # 타겟 그룹 - was
+# variable "tg_was_protocol" {
+#   type = string
+#   default = "HTTP"
+# }
+
+*/

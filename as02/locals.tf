@@ -1,16 +1,38 @@
 locals {
-  org       = "aws2"
+  org       = "Jin-0-2"
   project   = "petclinic"
   namespace = local.project
 
-  # vpc
-  vpc = {
-    name       = "main"
-    cidr_block = var.vpc_cidr
+  vpc_id = data.aws_vpc.default.id
 
-    vpc_id = data.aws_vpc.default.id
+  # IAM에 사용할 값
+  iamrole = {
+    name = "instance"
+
+    # 신뢰 정책 (trust policy)
+    assume_role_policy = data.aws_iam_policy_document.ec2_assume_role.json
+
+    # 권한 정책 (permission policy)
+    policy_arn = data.aws_iam_policy.ssm_instance_core.arn
   }
 
+  # 인스턴스에 사용할 값
+  instance = {
+    name = "app"
+
+    ami                         = data.aws_ami.ubuntu.id
+    instance_type               = var.instance_type
+    associate_public_ip_address = true
+
+    subnet_id = data.aws_subnets.default.ids[0]
+
+    allow_access = {
+      port        = var.service_port
+      cidr_blocks = var.cidr_blocks
+    }
+  }
+
+/*
   # subnet
   subnet = {
     public_a = {
@@ -245,54 +267,55 @@ locals {
     }
   }
 
-  # load balancer에 사용할 값
-  alb = {
-    external = {
-      name = "ext"
-      load_balancer_type = var.loadbalancer_type
+#   # load balancer에 사용할 값
+#   alb = {
+#     external = {
+#       name = "ext"
+#       load_balancer_type = var.loadbalancer_type
 
-      listener = {
-        port     = var.ext_alb_service_port
-        protocol = var.ext_alb_service_protocol
+#       listener = {
+#         port     = var.ext_alb_service_port
+#         protocol = var.ext_alb_service_protocol
 
-        default_action = {
-          type = local.alb.external.listener.default_action.type
-        }
-      }
-    }
-  }
+#         default_action = {
+#           type = local.alb.external.listener.default_action.type
+#         }
+#       }
+#     }
+#   }
 
-  target_group = {
-    web = {
-      name     = "web"
-      protocol = var.tg_web_protocol
+#   target_group = {
+#     web = {
+#       name     = "web"
+#       protocol = var.tg_web_protocol
 
-      port = local.instance.web_a.allow_access.port
+#       port = local.instance.web_a.allow_access.port
 
-      health_check = {
-        path                = var.ext_alb_health_check_path
-        matcher             = var.ext_alb_health_check_matcher
-        interval            = 15
-        timeout             = 5
-        healthy_threshold   = 2
-        unhealthy_threshold = 2
-      }
-    }
+#       health_check = {
+#         path                = var.ext_alb_health_check_path
+#         matcher             = var.ext_alb_health_check_matcher
+#         interval            = 15
+#         timeout             = 5
+#         healthy_threshold   = 2
+#         unhealthy_threshold = 2
+#       }
+#     }
 
-    was = {
-      name     = "was"
-      protocol = var.tg_was_protocol
+#     was = {
+#       name     = "was"
+#       protocol = var.tg_was_protocol
 
-      port = local.instance.was_a.allow_access.port
+#       port = local.instance.was_a.allow_access.port
 
-      health_check = {
-        path                = var.int_alb_health_check_path
-        matcher             = var.int_alb_health_check_matcher
-        interval            = 15
-        timeout             = 5
-        healthy_threshold   = 2
-        unhealthy_threshold = 2
-      }
-    }
-  }
+#       health_check = {
+#         path                = var.int_alb_health_check_path
+#         matcher             = var.int_alb_health_check_matcher
+#         interval            = 15
+#         timeout             = 5
+#         healthy_threshold   = 2
+#         unhealthy_threshold = 2
+#       }
+#     }
+#   }
+*/
 }

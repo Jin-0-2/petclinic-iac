@@ -17,7 +17,6 @@ provider "aws" {
       Organization = local.org
       Project      = local.project
       Managedby    = "Terraform"
-
     }
   }
 }
