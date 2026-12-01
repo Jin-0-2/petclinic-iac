@@ -19,13 +19,23 @@ variable "instance_type" {
   }
 }
 
-variable "service_port" {
+variable "web_service_port" {
+  type    = number
+  default = 80
+
+  validation {
+    condition     = 0 < var.web_service_port && var.web_service_port < 65535
+    error_message = "web service port는 0에서 65535 사이의 정수여야 합니다."
+  }
+}
+
+variable "was_service_port" {
   type    = number
   default = 8080
 
   validation {
-    condition     = 0 < var.service_port && var.service_port < 65535
-    error_message = "port는 0에서 65535 사이의 정수여야 합니다."
+    condition     = 0 < var.was_service_port && var.was_service_port < 65535
+    error_message = "was service port는 0에서 65535 사이의 정수여야 합니다."
   }
 }
 
@@ -39,3 +49,96 @@ variable "cidr_blocks" {
   }
 }
 
+variable "loadbalancer_type" {
+  type    = string
+  default = "application"
+
+  validation {
+    condition     = contains(["application", "network"], var.loadbalancer_type)
+    error_message = "loadbalancer type은 application, network 중에 하나여야 합니다."
+  }
+}
+
+variable "ext_alb_service_port" {
+  type    = number
+  default = 80
+
+  validation {
+    condition     = 0 < var.ext_alb_service_port && var.ext_alb_service_port < 65535
+    error_message = "alb service port는 0에서 65535 사이의 정수여야 합니다."
+  }
+}
+
+variable "ext_alb_health_check_path" {
+  type    = string
+  default = "/" 
+
+  validation {
+    condition     = var.alb_internal == true || var.alb_internal == false
+    error_message = "alb internal은 true 또는 false여야 합니다."
+  }
+}
+
+variable "ext_alb_health_check_matcher" {
+  type    = string
+  default = "200"
+
+  validation {
+    condition     = ""
+    error_message = ""
+  }
+}
+
+variable "ext_alb_service_protocol" {
+  type    = string
+  default = "http"
+
+  validation {
+    condition     = ""
+    error_message = ""
+  }
+}
+
+variable "ext_alb_action_type" {
+  type    = string
+  default = "forward"
+
+  validation {
+    condition     = contains(["forward", "redirect", "fixed-response"], var.ext_alb_action_type)
+    error_message = "alb action type은 forward, redirect, fixed-response 중에 하나여야 합니다."
+  }
+}
+
+# 타겟 그룹 - web
+variable "tg_web_protocol" {
+  type = string
+  default = "HTTP"
+}
+
+
+##
+variable "int_alb_health_check_path" {
+  type    = string
+  default = "/" 
+
+  validation {
+    condition     = ""
+    error_message = ""
+  }
+}
+
+variable "int_alb_health_check_matcher" {
+  type    = string
+  default = "200"
+
+  validation {
+    condition     = ""
+    error_message = ""
+  }
+}
+
+# 타겟 그룹 - was
+variable "tg_was_protocol" {
+  type = string
+  default = "HTTP"
+}

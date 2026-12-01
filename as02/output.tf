@@ -1,19 +1,31 @@
-output "instance" {
+output "instance_web_a" {
   value = {
-    (local.instance.name) = {
-      id        = aws_instance.this.id
-      public_ip = aws_instance.this.public_ip
+    (local.instance.web_a.name) = {
+      id        = aws_instance.web_a.id
+      public_ip = aws_instance.web_a.private_ip
     }
   }
 }
 
-output "security_group" {
+output "instance_was_a" {
   value = {
-    id   = aws_security_group.this.id
-    name = aws_security_group.this.name
+    (local.instance.was_a.name) = {
+      id        = aws_instance.was_a.id
+      public_ip = aws_instance.was_a.private_ip
+    }
   }
 }
 
+output "instance_test_web" {
+  value = {
+    (local.instance.test_web.name) = {
+      id        = aws_instance.test_web.id
+      public_ip = aws_instance.test_web.public_ip
+    } 
+  }
+}
+
+
 output "app_endpoint" {
-  value = "http://${aws_instance.this.public_ip}:${local.instance.allow_access.port}"
+  value = "http://${aws_instance.test_web.public_ip}:${local.instance.test_web.allow_access.port}"
 }
