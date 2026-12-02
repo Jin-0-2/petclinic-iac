@@ -8,26 +8,31 @@ variable "instance_type" {
   }
 }
 
-variable "service_port" {
+variable "app_service_port" {
   type    = number
   default = 80
 
   validation {
-    condition     = 0 < var.service_port && var.service_port < 65535
+    condition     = 0 < var.app_service_port && var.app_service_port < 65535
     error_message = "port는 0에서 65535 사이의 정수여야 합니다."
   }
 }
 
-variable "cidr_blocks" {
+variable "app_cidr_blocks" {
   type    = list(string)
   default = ["0.0.0.0/0"]
 
   validation {
-    condition     = length(var.cidr_blocks) > 0
+    condition     = length(var.app_cidr_blocks) > 0
     error_message = "cidr blocks은 최소 1개 이상 cidr를 포함해야 합니다."
   }
 }
 
+# was db_password 출력 안하기
+variable "db_password" {
+  type      = string
+  sensitive = true   # plan/apply 출력에 값이 안 보임
+}
 
 /*
 variable "web_service_port" {

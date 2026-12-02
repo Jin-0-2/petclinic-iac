@@ -64,6 +64,7 @@ resource "aws_instance" "app" {
   subnet_id = local.instance.subnet_id
 
   user_data_base64 = local.instance.user_data_base64
+  user_data_replace_on_change = true
 
   vpc_security_group_ids = [aws_security_group.instance.id]
   iam_instance_profile   = aws_iam_instance_profile.instance.name
@@ -73,7 +74,32 @@ resource "aws_instance" "app" {
 
   # 태그
   tags = {
-    Name = "${local.namespace}-instance-${local.instance.name}"
+    Name = "${local.namespace}-instance-${local.instance.app.name}"
+  }
+}
+
+resource "aws_instance" "was" {
+  ami           = local.instance.ami
+  instance_type = var.instance_type
+
+  # Public IP 제공
+  associate_public_ip_address = local.instance.associate_public_ip_address
+
+  # Subnet ID 지정
+  subnet_id = local.instance.subnet_id
+
+  user_data_base64 = local.instance.user_data_base64
+  user_data_replace_on_change = true
+
+  vpc_security_group_ids = [aws_security_group.instance.id]
+  iam_instance_profile   = aws_iam_instance_profile.instance.name
+
+  # 명시적으로 의존 관계 선언
+  depends_on = [aws_iam_role_policy_attachment.instance]
+
+  # 태그
+  tags = {
+    Name = "${local.namespace}-instance-${local.instance.was.name}"
   }
 }
 
@@ -174,25 +200,9 @@ resource "aws_subnet" "db_c" {
 }
 
 # ==================== IGW · 리전 NAT ====================
-resource "aws_internet_gateway" "this" {
-  # 자동 attach
-  vpc_id = aws_vpc.this.id
 
-  tags = {
-    Name = "${local.namespace}-vpc-${local.igw.name}"
-  }
-}
 
-resource "aws_nat_gateway" "this" {
-  vpc_id            = aws_vpc.this.id
-  availability_mode = local.nat.availability_mode
 
-  tags = {
-    Name = "${local.namespace}-vpc-${local.nat.name}"
-  }
-
-  depends_on = [aws_internet_gateway.this]
-}
 
 # ==================== 라우팅 테이블 ====================
 # local 경로는 자동 생성

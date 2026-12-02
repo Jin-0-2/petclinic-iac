@@ -18,27 +18,56 @@ locals {
 
   # 인스턴스에 사용할 값
   instance = {
-    name = "app"
+    app = {
+      name = "app"
 
-    ami                         = data.aws_ami.ubuntu.id
-    instance_type               = var.instance_type
-    associate_public_ip_address = true
+      ami                         = data.aws_ami.ubuntu.id
+      instance_type               = var.instance_type
+      associate_public_ip_address = true
 
-    subnet_id = data.aws_subnets.default.ids[0]
+      subnet_id = data.aws_subnets.default.ids[0]
 
-    user_data_base64 = base64encode(templatefile("templates/web_user_data.sh.tpl", {
-      backend_host = "int_alb"
-      backend_port = "8080"
-      web_repo_url = "https://github.com/Jin-0-2/aws2-web"
-    }))
+      user_data_base64 = base64encode(templatefile("templates/web_user_data.sh.tpl", {
+        backend_host = aws_instance.was.private_ip
+        backend_port = local.instance.was.allow_access.port
+        web_repo_url = "https://github.com/Jin-0-2/aws2-web"
+      }))
 
-    allow_access = {
-      port        = var.service_port
-      cidr_blocks = var.cidr_blocks
+      allow_access = {
+        port        = var.app_service_port
+        cidr_blocks = var.app_cidr_blocks
+      }
+    }
+
+    was = {
+      name = "was"
+
+      ami                         = data.aws_ami.ubuntu.id
+      instance_type               = var.instance_type
+      associate_public_ip_address = true
+
+      subnet_id = data.aws_subnets.default.ids[0]
+
+      user_data_base64 = base64encode(templatefile("templates/was_user_data.sh.tpl", {
+        was_repo_url = "https://github.com/ayeong-kim/was_2.git"
+        was_port      = local.instance.was.allow_access.port
+        db_host       = "127.0.0.1"
+        db_port       = 3306
+        db_name       = "petclinic"
+        db_user       = "petclinic_app"
+        db_password   = var.db_password
+        seed_password = ""
+        cookie_secure = "false"
+      }))
+
+      allow_access = {
+        port        = 8000
+        cidr_blocks = ["0.0.0.0/0"]
+      }
     }
   }
 
-/*
+  /*
   # subnet
   subnet = {
     public_a = {
