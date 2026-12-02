@@ -26,6 +26,12 @@ locals {
 
     subnet_id = data.aws_subnets.default.ids[0]
 
+    user_data_base64 = base64encode(templatefile("templates/web_user_data.sh.tpl", {
+      backend_host = "int_alb"
+      backend_port = "8080"
+      web_repo_url = "https://github.com/Jin-0-2/aws2-web"
+    }))
+
     allow_access = {
       port        = var.service_port
       cidr_blocks = var.cidr_blocks

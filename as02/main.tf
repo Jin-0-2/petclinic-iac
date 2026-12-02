@@ -63,6 +63,8 @@ resource "aws_instance" "app" {
   # Subnet ID 지정
   subnet_id = local.instance.subnet_id
 
+  user_data_base64 = local.instance.user_data_base64
+
   vpc_security_group_ids = [aws_security_group.instance.id]
   iam_instance_profile   = aws_iam_instance_profile.instance.name
 
