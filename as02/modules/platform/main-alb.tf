@@ -3,13 +3,24 @@ resource "aws_lb" "this" {
 
   internal                   = local.lb.internal
   load_balancer_type         = local.lb.load_balancer_type
-  enable_deletion_protection = local.lb.enable_deletion_protection
 
   subnets         = local.lb.subnets
-  security_groups = [aws_security_group.this.id]
+  security_groups = [aws_security_group.lb_app.id]
 
   tags = {
     Name = "${local.namespace}-lb-${local.lb.name}"
+  }
+}
+
+resource "aws_lb_listener" "this" {
+  port     = local.lb.listener.port
+  protocol = local.lb.listener.protocol
+
+  load_balancer_arn = aws_lb.this.arn
+
+  default_action {
+    type             = "forward"
+    target_group_arn = aws_lb_target_group.this.arn
   }
 }
 
@@ -37,19 +48,7 @@ resource "aws_lb_target_group" "this" {
   }
 }
 
-resource "aws_lb_listener" "this" {
-  port     = local.lb.listener.port
-  protocol = local.lb.listener.protocol
-
-  load_balancer_arn = aws_lb.this.arn
-
-  default_action {
-    type             = "forward"
-    target_group_arn = aws_lb_target_group.this.arn
-  }
-}
-
-resource "aws_security_group" "this" {
+resource "aws_security_group" "lb_app" {
   name   = "${local.namespace}-sg-lb-${local.lb.name}"
   vpc_id = local.vpc_id
 

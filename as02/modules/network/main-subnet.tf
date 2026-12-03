@@ -67,12 +67,12 @@ resource "aws_route_table_association" "subnet_1" {
 # 프라이빗 서브넷_web_a
 resource "aws_subnet" "private_web_a" {
   vpc_id                  = aws_vpc.this.id
-  cidr_block              = local.subnet_private["private-web-a"].cidr_block
-  availability_zone       = local.subnet_private["private-web-a"].availability_zone
-  map_public_ip_on_launch = local.subnet_private["private-web-a"].map_public_ip_on_launch
+  cidr_block              = local.subnet_private[0].cidr_block
+  availability_zone       = local.subnet_private[0].availability_zone
+  map_public_ip_on_launch = local.subnet_private[0].map_public_ip_on_launch
 
   tags = {
-    Name = "${local.namespace}-subnet-${local.subnet_private["private-web-a"].name}"
+    Name = "${local.namespace}-subnet-${local.subnet_private[0].name}"
   }
 }
 
@@ -86,7 +86,7 @@ resource "aws_route_table" "private_web_a" {
   }
 
   tags = {
-    Name = "${local.namespace}-rtb-${local.subnet_private["private-web-a"].name}"
+    Name = "${local.namespace}-rtb-${local.subnet_private[0].name}"
   }
 }
 
@@ -99,12 +99,12 @@ resource "aws_route_table_association" "private_web_a" {
 # 프라이빗 서브넷_web_b
 resource "aws_subnet" "private_web_b" {
   vpc_id                  = aws_vpc.this.id
-  cidr_block              = local.subnet_private["private-web-b"].cidr_block
-  availability_zone       = local.subnet_private["private-web-b"].availability_zone
-  map_public_ip_on_launch = local.subnet_private["private-web-b"].map_public_ip_on_launch
+  cidr_block              = local.subnet_private[1].cidr_block
+  availability_zone       = local.subnet_private[1].availability_zone
+  map_public_ip_on_launch = local.subnet_private[1].map_public_ip_on_launch
 
   tags = {
-    Name = "${local.namespace}-subnet-${local.subnet_private["private-web-b"].name}"
+    Name = "${local.namespace}-subnet-${local.subnet_private[1].name}"
   }
 }
 
@@ -118,7 +118,7 @@ resource "aws_route_table" "private_web_b" {
   }
 
   tags = {
-    Name = "${local.namespace}-rtb-${local.subnet_private["private-web-b"].name}"
+    Name = "${local.namespace}-rtb-${local.subnet_private[1].name}"
   }
 }
 
@@ -131,12 +131,12 @@ resource "aws_route_table_association" "private_web_b" {
 # 프라이빗 서브넷_was_a
 resource "aws_subnet" "private_was_a" {
   vpc_id                  = aws_vpc.this.id
-  cidr_block              = local.subnet_private["private-was-a"].cidr_block
-  availability_zone       = local.subnet_private["private-was-a"].availability_zone
-  map_public_ip_on_launch = local.subnet_private["private-was-a"].map_public_ip_on_launch
+  cidr_block              = local.subnet_private[2].cidr_block
+  availability_zone       = local.subnet_private[2].availability_zone
+  map_public_ip_on_launch = local.subnet_private[2].map_public_ip_on_launch
 
   tags = {
-    Name = "${local.namespace}-subnet-${local.subnet_private["private-was-a"].name}"
+    Name = "${local.namespace}-subnet-${local.subnet_private[2].name}"
   }
 }
 
@@ -150,7 +150,7 @@ resource "aws_route_table" "private_was_a" {
   }
 
   tags = {
-    Name = "${local.namespace}-rtb-${local.subnet_private["private-was-a"].name}"
+    Name = "${local.namespace}-rtb-${local.subnet_private[2].name}"
   }
 }
 
@@ -163,12 +163,12 @@ resource "aws_route_table_association" "private_was_a" {
 # 프라이빗 서브넷_was_b
 resource "aws_subnet" "private_was_b" {
   vpc_id                  = aws_vpc.this.id
-  cidr_block              = local.subnet_private["private-was-b"].cidr_block
-  availability_zone       = local.subnet_private["private-was-b"].availability_zone
-  map_public_ip_on_launch = local.subnet_private["private-was-b"].map_public_ip_on_launch
+  cidr_block              = local.subnet_private[3].cidr_block
+  availability_zone       = local.subnet_private[3].availability_zone
+  map_public_ip_on_launch = local.subnet_private[3].map_public_ip_on_launch
 
   tags = {
-    Name = "${local.namespace}-subnet-${local.subnet_private["private-was-b"].name}"
+    Name = "${local.namespace}-subnet-${local.subnet_private[3].name}"
   }
 }
 
@@ -182,7 +182,7 @@ resource "aws_route_table" "private_was_b" {
   }
 
   tags = {
-    Name = "${local.namespace}-rtb-${local.subnet_private["private-was-b"].name}"
+    Name = "${local.namespace}-rtb-${local.subnet_private[3].name}"
   }
 }
 
@@ -195,12 +195,12 @@ resource "aws_route_table_association" "private_was_b" {
 # 프라이빗 서브넷_db_a
 resource "aws_subnet" "private_db_a" {
   vpc_id                  = aws_vpc.this.id
-  cidr_block              = local.subnet_private["private-db-a"].cidr_block
-  availability_zone       = local.subnet_private["private-db-a"].availability_zone
-  map_public_ip_on_launch = local.subnet_private["private-db-a"].map_public_ip_on_launch
+  cidr_block              = local.subnet_private[4].cidr_block
+  availability_zone       = local.subnet_private[4].availability_zone
+  map_public_ip_on_launch = local.subnet_private[4].map_public_ip_on_launch
 
   tags = {
-    Name = "${local.namespace}-subnet-${local.subnet_private["private-db-a"].name}"
+    Name = "${local.namespace}-subnet-${local.subnet_private[4].name}"
   }
 }
 
@@ -209,7 +209,7 @@ resource "aws_route_table" "private_db_a" {
   vpc_id = aws_vpc.this.id
 
   tags = {
-    Name = "${local.namespace}-rtb-${local.subnet_private["private-db-a"].name}"
+    Name = "${local.namespace}-rtb-${local.subnet_private[4].name}"
   }
 }
 
@@ -222,12 +222,12 @@ resource "aws_route_table_association" "private_db_a" {
 # 프라이빗 서브넷_db_b
 resource "aws_subnet" "private_db_b" {
   vpc_id                  = aws_vpc.this.id
-  cidr_block              = local.subnet_private["private-db-b"].cidr_block
-  availability_zone       = local.subnet_private["private-db-b"].availability_zone
-  map_public_ip_on_launch = local.subnet_private["private-db-b"].map_public_ip_on_launch
+  cidr_block              = local.subnet_private[5].cidr_block
+  availability_zone       = local.subnet_private[5].availability_zone
+  map_public_ip_on_launch = local.subnet_private[5].map_public_ip_on_launch
 
   tags = {
-    Name = "${local.namespace}-subnet-${local.subnet_private["private-db-b"].name}"
+    Name = "${local.namespace}-subnet-${local.subnet_private[5].name}"
   }
 }
 
@@ -236,7 +236,7 @@ resource "aws_route_table" "private_db_b" {
   vpc_id = aws_vpc.this.id
 
   tags = {
-    Name = "${local.namespace}-rtb-${local.subnet_private["private-db-b"].name}"
+    Name = "${local.namespace}-rtb-${local.subnet_private[5].name}"
   }
 }
 
