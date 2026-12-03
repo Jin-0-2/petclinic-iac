@@ -1,43 +1,41 @@
-output "instance" {
+output "vpc" {
   value = {
-    (local.instance.name) = {
-      id        = aws_instance.app.id
-      public_ip = aws_instance.app.public_ip
+    id = aws_vpc.this.id
+  }
+}
+
+output "subnet" {
+  value = {
+    (local.public_subnet[0].name) = {
+      id = aws_subnet.public_0.id
+    }
+
+    (local.public_subnet[1].name) = {
+      id = aws_subnet.public_1.id
+    }
+
+    (local.private_subnet[0].name) = {
+      id = aws_subnet.private_web_a.id
+    }
+
+    (local.private_subnet[1].name) = {
+      id = aws_subnet.private_web_b.id
+    }
+
+    (local.private_subnet[2].name) = {
+      id = aws_subnet.private_was_a.id
+    }
+
+    (local.private_subnet[3].name) = {
+      id = aws_subnet.private_was_b.id
+    }
+
+    (local.private_subnet[4].name) = {
+      id = aws_subnet.private_db_a.id
+    }
+
+    (local.private_subnet[5].name) = {
+      id = aws_subnet.private_db_b.id
     }
   }
 }
-
-output "app_endpoint" {
-  value = "http://${aws_instance.app.public_ip}:${local.instance.allow_access.port}"
-}
-
-
-/*
-output "instance_web_a" {
-  value = {
-    (local.instance.web_a.name) = {
-      id        = aws_instance.web_a.id
-      public_ip = aws_instance.web_a.private_ip
-    }
-  }
-}
-
-output "instance_was_a" {
-  value = {
-    (local.instance.was_a.name) = {
-      id        = aws_instance.was_a.id
-      public_ip = aws_instance.was_a.private_ip
-    }
-  }
-}
-
-output "instance_test_web" {
-  value = {
-    (local.instance.test_web.name) = {
-      id        = aws_instance.test_web.id
-      public_ip = aws_instance.test_web.public_ip
-    } 
-  }
-}
-
-*/

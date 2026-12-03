@@ -5,6 +5,7 @@ locals {
 
   vpc_id = data.aws_vpc.default.id
 
+
   # IAM에 사용할 값
   iamrole = {
     name = "instance"
@@ -28,8 +29,8 @@ locals {
       subnet_id = data.aws_subnets.default.ids[0]
 
       user_data_base64 = base64encode(templatefile("templates/web_user_data.sh.tpl", {
-        backend_host = aws_instance.was.private_ip
-        backend_port = local.instance.was.allow_access.port
+        backend_host = ""
+        backend_port = ""
         web_repo_url = "https://github.com/Jin-0-2/aws2-web"
       }))
 
@@ -50,7 +51,7 @@ locals {
 
       user_data_base64 = base64encode(templatefile("templates/was_user_data.sh.tpl", {
         was_repo_url = "https://github.com/ayeong-kim/was_2.git"
-        was_port      = local.instance.was.allow_access.port
+        was_port      = ""
         db_host       = "127.0.0.1"
         db_port       = 3306
         db_name       = "petclinic"
