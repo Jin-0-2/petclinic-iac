@@ -15,7 +15,7 @@ output "subnets" {
       id         = aws_subnet.public_1.id
       cidr_block = aws_subnet.public_1.cidr_block
     }
-    
+
     (local.subnet_private[0].name) = {
       id         = aws_subnet.private_web_a.id
       cidr_block = aws_subnet.private_web_a.cidr_block

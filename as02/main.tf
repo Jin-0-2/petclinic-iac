@@ -4,15 +4,21 @@ module "workload" {
 
   vpc_id = module.network.vpc.id
 
-  asg_vpc_zone_identifier = [module.network.subnets["private-web-a"].id, module.network.subnets["private-web-b"].id]
-  asg_target_group_arns   = [module.platform.lb.target_group_arn]
-  asg_deploy_version      = local.infra.asg.deploy_version
+  asg_vpc_zone_identifier     = [module.network.subnets["private-web-a"].id, module.network.subnets["private-web-b"].id]
+  asg_vpc_zone_identifier_was = [module.network.subnets["private-was-a"].id, module.network.subnets["private-was-b"].id]
+
+  asg_target_group_arns = [module.platform.lb.target_group_web_arn, module.platform.lb.target_group_was_arn]
+
+  asg_deploy_version     = local.infra.asg_web.deploy_version
+  asg_deploy_version_was = local.infra.asg_was.deploy_version
 
   lt_user_data_db_host     = module.platform.db.address
   lt_user_data_db_port     = module.platform.db.port
   lt_user_data_db_name     = module.platform.db.db_name
   lt_user_data_db_username = module.platform.db.username
   lt_user_data_db_password = local.infra.db.password
+
+  lt_user_data_seed_password = var.infra_was_seed_password
 
   lt_allow_access_security_group_ids = [module.platform.lb.security_group_id]
 
@@ -29,8 +35,9 @@ module "platform" {
   lb_subnets = [module.network.subnets["public-a"].id, module.network.subnets["public-b"].id]
 
   db_subnet_ids = [module.network.subnets["private-db-a"].id, module.network.subnets["private-db-b"].id]
-  db_allow_access_cidr_blocks = [module.network.subnets["private-db-a"].cidr_block, module.network.subnets["private-db-b"].cidr_block]
-  db_password = var.infra_db_password
+  # DB에 접속하는 쪽은 WAS다. 서브넷 대역 대신 WAS 보안 그룹을 허용한다
+  db_allow_access_security_group_ids = [module.workload.security_group_id["was"]]
+  db_password                        = var.infra_db_password
 }
 
 module "network" {

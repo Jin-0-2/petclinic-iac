@@ -10,7 +10,7 @@ locals {
     load_balancer_type         = "application"
     enable_deletion_protection = ""
 
-    subnets                    = var.lb_subnets
+    subnets = var.lb_subnets
 
     listener = {
       port        = 80
@@ -19,19 +19,42 @@ locals {
     }
 
     target_group = {
-      port = 80
-      protocol = "HTTP"
-      target_type = "instance"
+      web = {
+        name = "web"
 
-      health_check ={
-        enabled = true
-        port = 80
-        protocol = "HTTP"
-        path = "/"
-        healthy_threshold = 2
-        unhealthy_threshold = 5
-        timeout = 5
-        interval = 30
+        port        = 80
+        protocol    = "HTTP"
+        target_type = "instance"
+
+        health_check = {
+          enabled             = true
+          port                = 80
+          protocol            = "HTTP"
+          path                = "/"
+          healthy_threshold   = 2
+          unhealthy_threshold = 5
+          timeout             = 5
+          interval            = 30
+        }
+      }
+
+      was = {
+        name = "was"
+
+        port        = 8080
+        protocol    = "HTTP"
+        target_type = "instance"
+
+        health_check = {
+          enabled             = true
+          port                = 8080
+          protocol            = "HTTP"
+          path                = "/health" # FastAPI에는 / 라우트가 없어 404가 난다
+          healthy_threshold   = 2
+          unhealthy_threshold = 5
+          timeout             = 5
+          interval            = 30
+        }
       }
     }
   }
@@ -54,7 +77,7 @@ locals {
     publicly_accessible = false
 
     allow_access = {
-      cidr_blocks = var.db_allow_access_cidr_blocks
+      security_group_ids = var.db_allow_access_security_group_ids
     }
   }
 }

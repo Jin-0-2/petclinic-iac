@@ -3,7 +3,8 @@
 # WAS (FastAPI) user_data 템플릿 - Ubuntu 24.04
 # Terraform templatefile() 로 렌더링됨
 #   - ${was_repo_url}   : WAS 소스 Git 저장소
-#   - ${was_port}       : WAS 포트 (내부 ALB 대상 그룹 포트와 같아야 함)
+#   - ${was_port}       : WAS 포트 (외부 ALB의 WAS 대상 그룹 포트와 같아야 함)
+#     ALB가 /api/* 를 받아 /api 를 떼고 보내므로 WAS는 /login, /desk ... 그대로 받는다
 #   - ${db_host} / ${db_port} / ${db_name} / ${db_user} / ${db_password}
 #   - ${seed_password}  : 테스트 계정 비밀번호 (빈 값이면 계정 생성 안 함)
 #   - ${cookie_secure}  : HTTPS 서비스면 "true"
@@ -25,7 +26,7 @@ for i in 1 2 3 4 5; do
   echo "apt-get update 실패, 재시도 $${i}/5"
   sleep 10
 done
-apt-get install -y git curl
+apt-get install -y git curl mysql-client
 
 # 1. uv 설치 → Python 3.14 설치 (Ubuntu 24.04 apt 기본은 3.12라서 uv로 설치)
 curl -LsSf https://astral.sh/uv/install.sh | env UV_INSTALL_DIR=/usr/local/bin UV_NO_MODIFY_PATH=1 sh
@@ -40,6 +41,34 @@ rm -rf "$${APP_DIR}"
 git clone --depth 1 "${was_repo_url}" "$${APP_DIR}"
 uv venv --python "$${PY_VERSION}" "$${APP_DIR}/.venv"
 uv pip install --python "$${APP_DIR}/.venv/bin/python" -r "$${APP_DIR}/requirements.txt"
+
+# 3.5 DB 스키마 적용 (schema.sql은 전부 IF NOT EXISTS → 매 부팅·여러 대 동시 실행해도 안전)
+#     WAS는 테이블을 만들지 않으므로, 서비스 시작 전에 여기서 만들어 둔다
+SCHEMA_FILE="$${APP_DIR}/schema.sql"
+[[ -f "$${SCHEMA_FILE}" ]] || { echo "schema.sql이 없다: $${SCHEMA_FILE}" >&2; exit 1; }
+
+# 비밀번호를 커맨드라인(ps 노출)이나 셸 변수(특수문자 해석)로 넘기지 않도록 접속 정보 파일을 쓴다
+DB_CNF=/root/.was-db.cnf
+install -m 600 /dev/null "$${DB_CNF}"
+cat > "$${DB_CNF}" <<'EOF'
+[client]
+host="${db_host}"
+port=${db_port}
+user="${db_user}"
+password="${db_password}"
+EOF
+
+# RDS가 막 생성된 직후라 DNS·접속이 늦을 수 있어 재시도
+for i in 1 2 3 4 5 6; do
+  mysql --defaults-extra-file="$${DB_CNF}" -e "SELECT 1" >/dev/null 2>&1 && break
+  [[ $${i} -eq 6 ]] && { echo "DB 접속 실패: ${db_host}:${db_port}" >&2; rm -f "$${DB_CNF}"; exit 1; }
+  echo "DB 접속 대기, 재시도 $${i}/6"
+  sleep 10
+done
+
+mysql --defaults-extra-file="$${DB_CNF}" < "$${SCHEMA_FILE}"
+rm -f "$${DB_CNF}"
+echo "DB 스키마 적용 완료"
 
 # 4. .env 작성 (클라우드: 0.0.0.0 으로 바인딩해야 ALB가 접근 가능)
 cat > "$${APP_DIR}/.env" <<'EOF'

@@ -12,11 +12,12 @@ resource "aws_security_group" "db_app" {
 
   vpc_id = local.vpc_id
 
+  # WAS 보안 그룹이 붙은 인스턴스에서 오는 DB 포트만 허용
   ingress {
-    from_port   = local.db.port
-    to_port     = local.db.port
-    protocol    = "tcp"
-    cidr_blocks = local.db.allow_access.cidr_blocks
+    from_port       = local.db.port
+    to_port         = local.db.port
+    protocol        = "tcp"
+    security_groups = local.db.allow_access.security_group_ids
   }
 
   egress {

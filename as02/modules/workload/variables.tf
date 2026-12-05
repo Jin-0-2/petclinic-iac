@@ -10,11 +10,19 @@ variable "asg_vpc_zone_identifier" {
   type = list(string)
 }
 
+variable "asg_vpc_zone_identifier_was" {
+  type = list(string)
+}
+
 variable "asg_target_group_arns" {
   type = list(string)
 }
 
 variable "asg_deploy_version" {
+  type = string
+}
+
+variable "asg_deploy_version_was" {
   type = string
 }
 
@@ -39,7 +47,15 @@ variable "lt_user_data_db_username" {
 }
 
 variable "lt_user_data_db_password" {
-  type = string
+  type      = string
+  sensitive = true
+}
+
+# 테스트 계정 비밀번호. 빈 값이면 WAS가 테스트 계정을 만들지 않는다
+variable "lt_user_data_seed_password" {
+  type      = string
+  sensitive = true
+  default   = ""
 }
 
 

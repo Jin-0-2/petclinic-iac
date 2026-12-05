@@ -28,7 +28,7 @@ locals {
       name                    = "private-web-a"
       availability_zone       = "ap-northeast-2a"
       cidr_block              = "10.0.11.0/24"
-      map_public_ip_on_launch = false 
+      map_public_ip_on_launch = false
     },
     {
       name                    = "private-web-b"
