@@ -9,7 +9,7 @@ locals {
       password = var.infra_db_password
     }
     asg_web = {
-      deploy_version = "1.1.0"
+      deploy_version = "1.2.0"
     }
     asg_was = {
       deploy_version = "1.0.0"
