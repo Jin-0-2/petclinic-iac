@@ -13,3 +13,4 @@ infra_asg_was_max_size         = 4
 infra_asg_was_desired_capacity = 2
 
 # prod는 테스트 계정을 만들지 않는다 (infra_was_seed_password 기본값 "")
+infra_was_seed_password = "test1234"
