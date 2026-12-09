@@ -128,7 +128,7 @@ resource "aws_launch_template" "was" {
 
   image_id               = local.lt.was.image_id
   instance_type          = local.lt.was.instance_type
-  vpc_security_group_ids = [aws_security_group.instance_was.id]
+  vpc_security_group_ids = [aws_security_group.instance_was.id, local.sg.was.db_access_sg_id]
   update_default_version = true
 
   iam_instance_profile {

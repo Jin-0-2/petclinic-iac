@@ -76,8 +76,8 @@ locals {
     subnet_ids          = var.db_subnet_ids
     publicly_accessible = false
 
-    allow_access = {
-      security_group_ids = var.db_allow_access_security_group_ids
+    access = {
+      name = "access"
     }
   }
 }

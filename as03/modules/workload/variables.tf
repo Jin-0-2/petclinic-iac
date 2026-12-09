@@ -65,6 +65,10 @@ variable "lt_allow_access_security_group_ids" {
   type = list(string)
 }
 
+variable "db_access_sg_id" {
+  type = string
+}
+
 variable "lt_user_data_db_host" {
   type = string
 }

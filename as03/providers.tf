@@ -10,7 +10,7 @@ terraform {
 
   backend "s3" {
     bucket = "tf-core-tfstate-jindoring"
-    key    = "petclinic/terraform.tfstate"
+    # key    = "petclinic/terraform.tfstate"
     region = "ap-northeast-2"
     # 암호화
     encrypt      = true
@@ -25,8 +25,8 @@ provider "aws" {
     tags = {
       Organization = local.org
       Project      = local.project
-      Environment  = local.environment
       Managedby    = "Terraform"
+      Environment  = var.env
     }
   }
 }

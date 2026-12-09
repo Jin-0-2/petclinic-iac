@@ -16,9 +16,10 @@ output "lb" {
 
 output "db" {
   value = {
-    address  = aws_db_instance.this.address
-    port     = aws_db_instance.this.port
-    db_name  = aws_db_instance.this.db_name
-    username = aws_db_instance.this.username
+    address         = aws_db_instance.this.address
+    port            = aws_db_instance.this.port
+    db_name         = aws_db_instance.this.db_name
+    username        = aws_db_instance.this.username
+    db_access_sg_id = aws_security_group.db_access.id
   }
 }

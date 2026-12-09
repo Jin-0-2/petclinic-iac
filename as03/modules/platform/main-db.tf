@@ -1,3 +1,4 @@
+# DB 배치 가능 서브넷 그룹
 resource "aws_db_subnet_group" "this" {
   name       = "${local.namespace}-dbsubnet-${local.db.name}"
   subnet_ids = local.db.subnet_ids
@@ -7,17 +8,19 @@ resource "aws_db_subnet_group" "this" {
   }
 }
 
+# DB security group
 resource "aws_security_group" "db_app" {
   name = "${local.namespace}-sg-db-${local.db.name}"
 
   vpc_id = local.vpc_id
 
-  # WAS 보안 그룹이 붙은 인스턴스에서 오는 DB 포트만 허용
   ingress {
-    from_port       = local.db.port
-    to_port         = local.db.port
-    protocol        = "tcp"
-    security_groups = local.db.allow_access.security_group_ids
+    from_port = local.db.port
+    to_port   = local.db.port
+    protocol  = "tcp"
+
+    # db_access 보안 그룹을 가진 인스턴스만 허락
+    security_groups = [aws_security_group.db_access.id]
   }
 
   egress {
@@ -32,6 +35,18 @@ resource "aws_security_group" "db_app" {
   }
 }
 
+# DB에 접근할 수 있는 SG 생성 ouput으로 workload로 전달
+resource "aws_security_group" "db_access" {
+  name = "${local.namespace}-sg-db-${local.db.access.name}"
+
+  vpc_id = local.vpc_id
+
+  tags = {
+    Name = "${local.namespace}-sg-db-${local.db.access.name}"
+  }
+}
+
+# DB
 resource "aws_db_instance" "this" {
   identifier = "${local.namespace}-db-${local.db.name}"
 

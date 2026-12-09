@@ -33,6 +33,8 @@ module "workload" {
 
   lt_allow_access_security_group_ids = [module.platform.lb.security_group_id]
 
+  db_access_sg_id = module.platform.db.db_access_sg_id
+
   # iamrole_policy_arns = [module.platform.s3bucket.policy_arn]
 }
 
@@ -45,11 +47,9 @@ module "platform" {
 
   lb_subnets = [module.network.subnets["public-a"].id, module.network.subnets["public-b"].id]
 
-  db_subnet_ids = [module.network.subnets["private-db-a"].id, module.network.subnets["private-db-b"].id]
-  # DB에 접속하는 쪽은 WAS다. 서브넷 대역 대신 WAS 보안 그룹을 허용한다
-  db_allow_access_security_group_ids = [module.workload.security_group_id["was"]]
-  db_password                        = local.infra.db.password
-  db_instance_class                  = local.infra.db.instance_class
+  db_subnet_ids     = [module.network.subnets["private-db-a"].id, module.network.subnets["private-db-b"].id]
+  db_password       = local.infra.db.password
+  db_instance_class = local.infra.db.instance_class
 }
 
 module "network" {

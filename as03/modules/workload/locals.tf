@@ -118,6 +118,8 @@ locals {
         port               = 8080
         security_group_ids = var.lt_allow_access_security_group_ids
       }
+
+      db_access_sg_id = var.db_access_sg_id
     }
   }
 }
