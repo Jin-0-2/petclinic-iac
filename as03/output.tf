@@ -9,3 +9,7 @@ output "module" {
 output "global_tags" {
   value = local.default_tags
 }
+
+output "lb_url" {
+  value = "ALB 접속 경로: http://${module.platform.lb.dns_name}:80"
+}
