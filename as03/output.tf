@@ -11,5 +11,5 @@ output "global_tags" {
 }
 
 output "lb_url" {
-  value = "ALB 접속 경로: http://${module.platform.lb.dns_name}:80"
+  value = "${local.environment} ALB 접속 경로: http://${module.platform.lb.dns_name}:80"
 }
